@@ -6,5 +6,15 @@ resource "azurerm_virtual_machine_gallery_application_assignment" "virtual_machi
   configuration_blob_uri         = each.value.configuration_blob_uri
   order                          = each.value.order
   tag                            = each.value.tag
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

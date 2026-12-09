@@ -8,6 +8,11 @@ Optional:
     - configuration_blob_uri
     - order
     - tag
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -16,6 +21,29 @@ EOT
     configuration_blob_uri         = optional(string)
     order                          = optional(number)
     tag                            = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_gallery_application_assignments : (
+        v.order == null || (v.order >= 0 && v.order <= 2147483647)
+      )
+    ])
+    error_message = "must be between 0 and 2147483647"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_gallery_application_assignments : (
+        v.tag == null || (length(v.tag) > 0)
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
