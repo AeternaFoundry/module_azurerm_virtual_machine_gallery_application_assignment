@@ -31,6 +31,22 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.virtual_machine_gallery_application_assignments : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.gallery_application_version_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_gallery_application_assignments : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.virtual_machine_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.virtual_machine_gallery_application_assignments : (
         v.order == null || (v.order >= 0 && v.order <= 2147483647)
       )
     ])
@@ -44,6 +60,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
